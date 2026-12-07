@@ -37,7 +37,10 @@
   let soundMuted = loadSoundMuted();
   let soundUnlocked = false;
   let audioContext = null;
-  let round = 1;
+  let round = sessionRecords.history.reduce(
+    (latestRound, entry) => Math.max(latestRound, entry.round),
+    0
+  ) + 1;
   let secondsLeft = ROUND_LENGTH;
   let isRevealing = false;
   let revealSecondsLeft = REVEAL_DELAY;
@@ -88,7 +91,10 @@
         ).map((entry) => ({
           ...entry,
           outcome: localizeStoredText(entry.outcome),
-          bets: localizeStoredText(entry.bets)
+          bets: localizeStoredText(entry.bets),
+          sicbo: entry.sicbo === "over" || entry.sicbo === "under" || entry.sicbo === "triple"
+            ? entry.sicbo
+            : null
         })).slice(0, MAX_HISTORY)
         : [];
       return {
@@ -192,6 +198,27 @@
       list.append(item);
     });
     $("#history-empty").hidden = sessionRecords.history.length > 0;
+    renderSicboHistory();
+  }
+
+  function renderSicboHistory() {
+    const list = $("#sicbo-history");
+    const results = sessionRecords.history
+      .filter((entry) => ["over", "under", "triple"].includes(entry.sicbo))
+      .slice(0, 12);
+    while (list.firstChild) list.removeChild(list.firstChild);
+    results.forEach((entry) => {
+      const item = document.createElement("li");
+      item.className = `sicbo-history-item is-${entry.sicbo}`;
+      const label = entry.sicbo === "over" ? "Tài" : entry.sicbo === "under" ? "Xỉu" : "Bộ ba";
+      item.setAttribute("aria-label", `Vòng ${String(entry.round).padStart(3, "0")}: ${label}`);
+      item.textContent = entry.sicbo === "over" ? "T" : entry.sicbo === "under" ? "X" : "3";
+      const roundLabel = document.createElement("small");
+      roundLabel.textContent = String(entry.round).padStart(3, "0");
+      item.append(roundLabel);
+      list.append(item);
+    });
+    $("#sicbo-history-empty").hidden = results.length > 0;
   }
 
   function saveSessionRecords() {
@@ -302,6 +329,9 @@
       const game = input.id.replace("-amount", "");
       input.disabled = locked || bets.some((bet) => bet.game === game);
     });
+    $$("[data-sicbo-amount]").forEach((button) => {
+      button.disabled = locked || bets.some((bet) => bet.game === "sicbo");
+    });
   }
 
   function makeMatchEvents() {
@@ -411,7 +441,7 @@
       return;
     }
     if (amount > coins) {
-      note.textContent = "Bạn không đủ xu. Hãy nạp thêm để chơi.";
+      note.textContent = "Bạn không đủ xu ảo. Hãy nhận thêm xu để chơi.";
       return;
     }
     coins -= amount;
@@ -432,13 +462,17 @@
 
     const dice = [randomInt(6) + 1, randomInt(6) + 1, randomInt(6) + 1];
     const sum = dice.reduce((total, value) => total + value, 0);
+    const isTriple = dice[0] === dice[1] && dice[1] === dice[2];
     $("#dice-row").innerHTML = dice.map((value) => `<span class="die">${DIE_FACES[value - 1]}</span>`).join("");
     $("#dice-row").classList.remove("is-rolling");
     void $("#dice-row").offsetWidth;
     $("#dice-row").classList.add("is-rolling");
     diceStage.classList.add("is-revealed");
-    $("#sicbo-result").textContent = `Tổng ${sum} · ${sum >= 11 ? "TÀI" : "XỈU"}`;
+    $("#sicbo-result").textContent = isTriple
+      ? `Tổng ${sum} · BỘ BA`
+      : `Tổng ${sum} · ${sum >= 11 ? "TÀI" : "XỈU"}`;
     $("#sicbo-result").classList.add("has-result");
+    if (isTriple) return "triple";
     return sum >= 11 ? "over" : "under";
   }
 
@@ -546,6 +580,7 @@
     sessionRecords.history.unshift({
       round,
       completedAt: new Date().toISOString(),
+      sicbo: results.sicbo,
       outcome: outcomeSummary,
       bets: betSummaries.length ? betSummaries.join(" · ") : "Không đặt cược trong vòng này",
       profitLoss: roundProfitLoss,
@@ -576,6 +611,24 @@
 
   $$(".place-bet").forEach((button) => {
     button.addEventListener("click", () => placeBet(button.dataset.game));
+  });
+
+  $$("[data-sicbo-amount]").forEach((button) => {
+    button.addEventListener("click", () => {
+      $("#sicbo-amount").value = button.dataset.sicboAmount;
+      $$("[data-sicbo-amount]").forEach((item) => {
+        const isSelected = item === button;
+        item.classList.toggle("is-selected", isSelected);
+        item.setAttribute("aria-pressed", String(isSelected));
+      });
+    });
+    button.setAttribute("aria-pressed", "false");
+  });
+  $("#sicbo-amount").addEventListener("input", () => {
+    $$("[data-sicbo-amount]").forEach((button) => {
+      button.classList.remove("is-selected");
+      button.setAttribute("aria-pressed", "false");
+    });
   });
 
   $("#refill-button").addEventListener("click", () => {
@@ -753,7 +806,7 @@
     const y = event.clientY - rect.top;
     const cost = power * 2;
     if (coins < cost) {
-      $("#fish-result").textContent = "Bạn không đủ xu — hãy nạp thêm để bắn.";
+      $("#fish-result").textContent = "Bạn không đủ xu ảo — hãy nhận thêm xu để bắn.";
       return;
     }
     coins -= cost;

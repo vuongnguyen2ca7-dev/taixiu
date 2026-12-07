@@ -3,58 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10130f">
-  <meta name="description" content="Năm trò chơi giải trí nhanh với xu ảo.">
-  <title>Sân Chơi May Mắn — Chơi vui thôi</title>
+  <meta name="theme-color" content="#08140f">
+  <meta name="description" content="Sảnh trò chơi Tài Xỉu và mini-game giải trí bằng xu ảo.">
+  <title>Ngọc Rồng — Sảnh Tài Xỉu xu ảo</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Trang chủ Sân Chơi May Mắn">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>SÂN CHƠI<span class="brand-accent">MAY MẮN</span></span>
+      <a class="brand" href="#" aria-label="Trang chủ Ngọc Rồng">
+        <span class="brand-mark" aria-hidden="true">龍</span>
+        <span>NGỌC RỒNG<span class="brand-accent"> · SẢNH GAME</span></span>
       </a>
       <div class="wallet">
-        <span class="wallet-label">SỐ DƯ CỦA BẠN</span>
+        <span class="wallet-label">VÍ XU ẢO</span>
         <strong><span aria-hidden="true">◉</span> <span id="coin-balance">2.500</span></strong>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Tắt âm thanh" aria-pressed="false" title="Tắt âm thanh">
           <span class="sound-icon" aria-hidden="true">🔊</span><span class="sound-label">Âm thanh bật</span>
         </button>
-        <button id="refill-button" class="refill-button" type="button" title="Thêm 500 xu ảo">＋ Nạp xu</button>
+        <button id="refill-button" class="refill-button" type="button" title="Nhận thêm 500 xu ảo">＋ Nhận xu</button>
       </div>
     </header>
 
-    <main>
+    <div class="portal-layout">
+      <aside class="portal-sidebar" aria-label="Sảnh trò chơi">
+        <div class="player-card">
+          <div class="player-avatar" aria-hidden="true">龍</div>
+          <div><strong>Khách giải trí</strong><span>Chế độ xu ảo</span></div>
+          <span class="player-status" aria-label="Đang hoạt động"></span>
+        </div>
+        <span class="sidebar-label">DANH MỤC TRÒ CHƠI</span>
+        <nav class="game-nav" aria-label="Chọn trò chơi">
+          <button class="nav-tab is-active" data-tab="sicbo" type="button"><span>🎲</span><span class="nav-copy"><b>Tài / Xỉu</b><small>Bàn chính</small></span></button>
+          <button class="nav-tab" data-tab="oddeven" type="button"><span>🔴</span><span class="nav-copy"><b>Chẵn / Lẻ</b><small>Đĩa màu</small></span></button>
+          <button class="nav-tab" data-tab="baucua" type="button"><span>🐚</span><span class="nav-copy"><b>Bầu Cua</b><small>Linh vật</small></span></button>
+          <button class="nav-tab" data-tab="football" type="button"><span>⚽</span><span class="nav-copy"><b>Bóng đá</b><small>Trận đấu ảo</small></span></button>
+          <button class="nav-tab" data-tab="fish" type="button"><span>🐠</span><span class="nav-copy"><b>Săn Cá</b><small>Mini-game</small></span></button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="sidebar-note-icon" aria-hidden="true">◎</span>
+          <strong>Chơi vui bằng xu ảo</strong>
+          <p>Xu chỉ có giá trị trong bản demo, không nạp tiền và không quy đổi.</p>
+        </div>
+      </aside>
+
+      <main>
       <section class="intro">
         <div>
-          <div class="eyebrow"><span class="live-dot"></span> SÂN CHƠI ĐANG MỞ</div>
-          <h1>Chọn trò chơi.<br><span>Thử vận may.</span></h1>
-          <p>Năm trò chơi, một vòng chung. Chỉ để giải trí — xu không có giá trị quy đổi.</p>
+          <div class="eyebrow"><span class="live-dot"></span> SẢNH TRÒ CHƠI · PHIÊN GIẢI TRÍ</div>
+          <h1>TÀI XỈU<br><span>Ba xúc xắc · Một kết quả</span></h1>
+          <p>Chọn cửa, đặt xu ảo và chờ mở bát. Vòng chơi mô phỏng, không có giao dịch hay phần thưởng bằng tiền.</p>
         </div>
         <div class="round-card" aria-live="polite">
           <div class="round-topline"><span>VÒNG <b id="round-number">001</b></span><span id="round-phase" class="phase-pill">ĐANG MỞ CƯỢC</span></div>
           <div class="timer-line">
             <div class="timer-display" id="round-timer">60</div>
-            <div class="timer-copy"><strong>giây còn lại</strong><span>Vòng mới sau <b id="timer-caption">60 giây</b></span></div>
+            <div class="timer-copy"><strong>giây còn lại</strong><span id="timer-caption">Vòng mới sau 60 giây</span></div>
           </div>
           <div class="timer-track"><span id="timer-progress"></span><i id="lock-marker"></i></div>
           <div class="round-foot"><span>🔒 Khóa cược khi còn 5 giây</span><span id="round-status">Hãy đặt cược</span></div>
         </div>
       </section>
 
-      <nav class="game-nav" aria-label="Chọn trò chơi">
-        <button class="nav-tab is-active" data-tab="sicbo" type="button"><span>🎲</span> Tài / Xỉu</button>
-        <button class="nav-tab" data-tab="oddeven" type="button"><span>🔴</span> Chẵn / Lẻ</button>
-        <button class="nav-tab" data-tab="baucua" type="button"><span>🐚</span> Bầu Cua</button>
-        <button class="nav-tab" data-tab="football" type="button"><span>⚽</span> Bóng đá</button>
-        <button class="nav-tab" data-tab="fish" type="button"><span>🐠</span> Săn Cá</button>
-      </nav>
-
       <section class="game-panel is-active" id="panel-sicbo" data-panel="sicbo">
         <div class="game-heading">
-          <div><div class="eyebrow">01 / BÀN XÚC XẮC</div><h2>Tài / Xỉu</h2><p>Ba viên xúc xắc. Tổng điểm sẽ là Tài hay Xỉu?</p></div>
+          <div><div class="eyebrow">TRÒ CHƠI NỔI BẬT / 01</div><h2>Bàn Tài / Xỉu</h2><p>Tài: tổng 11–17 · Xỉu: tổng 4–10 · Bộ ba: cả hai cửa thua.</p></div>
           <div class="result-badge" id="sicbo-result" aria-live="polite">Chờ kết quả</div>
         </div>
         <div class="sicbo-layout">
@@ -72,14 +86,29 @@
           <div class="bet-area">
             <span class="field-label">CHỌN CỬA</span>
             <div class="choice-grid two-choice">
-              <button class="choice-button" data-choice-group="sicbo" data-choice="under" type="button"><span class="choice-name">XỈU</span><span class="choice-detail">Tổng 3–10</span></button>
-              <button class="choice-button" data-choice-group="sicbo" data-choice="over" type="button"><span class="choice-name">TÀI</span><span class="choice-detail">Tổng 11–18</span></button>
+              <button class="choice-button" data-choice-group="sicbo" data-choice="under" type="button"><span class="choice-name">XỈU</span><span class="choice-detail">Tổng 4–10 · trả thưởng x1,9</span></button>
+              <button class="choice-button" data-choice-group="sicbo" data-choice="over" type="button"><span class="choice-name">TÀI</span><span class="choice-detail">Tổng 11–17 · trả thưởng x1,9</span></button>
+            </div>
+            <div class="quick-bets" role="group" aria-label="Chọn nhanh mức xu ảo">
+              <span>MỨC NHANH</span>
+              <button type="button" data-sicbo-amount="50">50</button>
+              <button type="button" data-sicbo-amount="100">100</button>
+              <button type="button" data-sicbo-amount="500">500</button>
+              <button type="button" data-sicbo-amount="1000">1.000</button>
             </div>
             <div class="wager-row"><label for="sicbo-amount">MỨC CƯỢC</label><div class="amount-wrap"><input id="sicbo-amount" type="number" min="1" step="1" value="50" inputmode="numeric"><span>XU</span></div></div>
             <button class="primary-button place-bet" data-game="sicbo" type="button">Đặt cược <span>→</span></button>
-            <div class="bet-note" id="sicbo-note">Chọn Tài hoặc Xỉu để bắt đầu</div>
+            <div class="bet-note" id="sicbo-note">Chọn cửa và mức xu ảo để bắt đầu</div>
           </div>
         </div>
+        <section class="sicbo-history-panel" aria-labelledby="sicbo-history-title">
+          <div class="sicbo-history-heading">
+            <div><div class="eyebrow">KẾT QUẢ GẦN ĐÂY</div><h3 id="sicbo-history-title">Lịch sử Tài / Xỉu</h3></div>
+            <span>12 vòng mới nhất</span>
+          </div>
+          <ol id="sicbo-history" class="sicbo-history" aria-live="polite"></ol>
+          <p id="sicbo-history-empty" class="history-empty">Kết quả sẽ xuất hiện sau khi mở bát.</p>
+        </section>
       </section>
 
       <section class="game-panel" id="panel-oddeven" data-panel="oddeven">
@@ -217,7 +246,7 @@
           <div class="session-stat">
               <span>TỔNG LÃI/LỖ XU ẢO</span>
             <strong id="session-pnl">0 xu</strong>
-              <small>Tính cả cược đang chờ; không tính xu nạp</small>
+              <small>Tính cả cược đang chờ; không tính xu nhận thêm</small>
           </div>
         </div>
         <div class="recent-rounds-heading">
@@ -234,8 +263,9 @@
         <div><span class="bottom-icon">⟳</span><span><b>Vòng mới sau mỗi phút</b><small>Các trò chơi dùng chung đồng hồ đếm ngược.</small></span></div>
         <div><span class="bottom-icon">◈</span><span><b>Xu được lưu trên thiết bị</b><small>Số dư của bạn chỉ lưu trên thiết bị này.</small></span></div>
       </section>
-    </main>
-    <footer>SÂN CHƠI MAY MẮN <span>·</span> Thử chút vận may, thêm nhiều niềm vui.</footer>
+      </main>
+    </div>
+    <footer>NGỌC RỒNG · SẢNH GAME <span>·</span> Chỉ giải trí với xu ảo, không nạp tiền và không quy đổi.</footer>
   </div>
 </body>
 </html>
